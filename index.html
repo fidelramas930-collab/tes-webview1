@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tes Deteksi Minimize WebView</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; line-height: 1.5; }
+    .box { border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+    .log { background: #f4f4f4; padding: 12px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-size: 14px; }
+    .terdeteksi { color: #d93025; font-weight: bold; }
+    .aman { color: #188038; font-weight: bold; }
+    button { padding: 8px 14px; border: none; background: #1a73e8; color: white; border-radius: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Monitor Deteksi WebView</h2>
+  <div class="box">
+    <p>Status Layar: <span id="status" class="aman">AKTIF (Visible)</span></p>
+    <p>Total Terdeteksi Keluar: <strong id="count">0</strong> kali</p>
+    <button onclick="resetLog()">Reset Log</button>
+  </div>
+  
+  <div class="log" id="log"><strong>Riwayat Aktivitas:</strong><br></div>
+
+  <script>
+    let count = 0;
+    const statusEl = document.getElementById('status');
+    const countEl = document.getElementById('count');
+    const logEl = document.getElementById('log');
+
+    function tambahLog(pesan, isWarning = false) {
+      const waktu = new Date().toLocaleTimeString();
+      const warna = isWarning ? 'color:#d93025;' : 'color:#333;';
+      logEl.innerHTML += `<div style="${warna}">[${waktu}] ${pesan}</div>`;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        count++;
+        countEl.textContent = count;
+        statusEl.textContent = "TERDETEKSI KELUAR (Hidden)";
+        statusEl.className = "terdeteksi";
+        tambahLog("⚠️ visibilitychange: Aplikasi di-minimize / disembunyikan", true);
+      } else {
+        statusEl.textContent = "AKTIF (Visible)";
+        statusEl.className = "aman";
+        tambahLog("✅ visibilitychange: Kembali ke halaman");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      tambahLog("⚠️ window.blur: Fokus layar hilang (notifikasi/split screen)", true);
+    });
+
+    window.addEventListener("focus", () => {
+      tambahLog("✅ window.focus: Fokus layar kembali");
+    });
+
+    function resetLog() {
+      count = 0;
+      countEl.textContent = "0";
+      logEl.innerHTML = "<strong>Riwayat Aktivitas:</strong><br>";
+    }
+  </script>
+</body>
+</html>
